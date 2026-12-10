@@ -18,7 +18,7 @@ def main() -> None:
             types={"@timestamp": "date", "service": "keyword", "status": "integer", "latency_ms": "integer"},
         )
         try:
-            logs.create(schema={"dynamic_mapping": "log", "time_field": "@timestamp"})
+            logs.create(schema={"dynamic_mapping": "log"})
             logs.upsert(rows)
             res = logs.aggregate(
                 {"by_service": F.terms("service", size=10, avg_ms=F.metric("avg", "latency_ms"))},

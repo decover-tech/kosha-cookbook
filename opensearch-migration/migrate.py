@@ -48,7 +48,7 @@ def main() -> None:
 
     # 3. Python KoshaClient OpenSearch shim
     shim = KoshaClient(
-        host=os.environ.get("KOSHA_HOST", "http://localhost:8080"),
+        hosts=[os.environ.get("KOSHA_HOST", "http://localhost:8080")],
         api_key=os.environ["KOSHA_API_KEY"],
     )
     shim_res = shim.search(index=index, body={"query": {"match": {"title": "breach"}}})

@@ -14,7 +14,7 @@ async def main() -> None:
                 {
                     "id": "policy-1",
                     "path": "/policies/rollback.md",
-                    "body": "Line 1: Deploy Policy\nLine 2: Hold canary at 10% for 15 minutes.\nLine 3: Auto-rollback if 5xx > 0.5%.",
+                    "body": "Line 1: Deploy Policy\nLine 2: Hold canary at 10% for 15 minutes.\nLine 3: Automatic rollback if 5xx error rate exceeds 0.5%.",
                 }
             ])
 

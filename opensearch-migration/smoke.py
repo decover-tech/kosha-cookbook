@@ -44,7 +44,7 @@ def main() -> None:
             assert os_res["hits"]["hits"][0]["_id"] == "1", os_res
 
             shim = KoshaClient(
-                host=os.environ.get("KOSHA_HOST", "http://localhost:8080"),
+                hosts=[os.environ.get("KOSHA_HOST", "http://localhost:8080")],
                 api_key=os.environ["KOSHA_API_KEY"],
             )
             shim_res = shim.search(index=index, body={"query": {"match": {"title": "breach"}}})

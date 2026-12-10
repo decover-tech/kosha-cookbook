@@ -19,7 +19,7 @@ def main() -> None:
             ns_name,
             types={"@timestamp": "date", "service": "keyword", "status": "integer", "latency_ms": "integer"},
         )
-        logs.create(schema={"dynamic_mapping": "log", "time_field": "@timestamp"})
+        logs.create(schema={"dynamic_mapping": "log"})
         logs.upsert(rows)
 
         summary = logs.aggregate(
