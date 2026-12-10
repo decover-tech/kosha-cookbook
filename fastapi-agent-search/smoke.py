@@ -19,7 +19,7 @@ async def main() -> None:
             ])
 
             listed = await tools.ls("/policies")
-            assert any(f.get("path") == "/policies/rollback.md" for f in listed.get("files", [])), listed
+            assert any(f.get("path") == "/policies/rollback.md" for f in listed.get("entries", [])), listed
 
             res = await tools.search("automatic rollback threshold", limit=3)
             assert res["hits"][0]["path"] == "/policies/rollback.md", res
