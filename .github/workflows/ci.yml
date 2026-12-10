@@ -1,0 +1,71 @@
+name: Cookbook CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nightly smoke test against latest decoverai/kosha
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    services:
+      kosha:
+        image: decoverai/kosha:latest
+        ports:
+          - 8080:8080
+        env:
+          KOSHA_API_KEY: sk-kosha-dev
+          KOSHA_ROLE: standalone
+    env:
+      KOSHA_HOST: http://127.0.0.1:8080
+      KOSHA_API_KEY: sk-kosha-dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Wait for Kosha server
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8080/v1/healthz; then
+              echo "Kosha ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Kosha did not become ready"
+          exit 1
+
+      - name: Install Python SDK & syntax-check all Python starters
+        run: |
+          pip install --upgrade pip kosha-client
+          python -m py_compile \
+            fastapi-agent-search/app.py fastapi-agent-search/smoke.py \
+            langgraph-memory-bot/agent.py langgraph-memory-bot/smoke.py \
+            e2b-kosha-analyst/analyst.py e2b-kosha-analyst/smoke.py \
+            log-analytics-grafana/seed_logs.py log-analytics-grafana/smoke.py \
+            opensearch-migration/migrate.py opensearch-migration/smoke.py
+
+      - name: Smoke test Python starters against live Kosha
+        run: |
+          python fastapi-agent-search/smoke.py
+          python langgraph-memory-bot/smoke.py
+          python e2b-kosha-analyst/smoke.py
+          python log-analytics-grafana/smoke.py
+          python opensearch-migration/smoke.py
+
+      - name: Smoke test TypeScript starter against live Kosha
+        working-directory: nextjs-vercel-ai-rag
+        run: |
+          npm install --no-save @decover/kosha
+          node smoke.mjs

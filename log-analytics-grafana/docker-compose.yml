@@ -1,0 +1,21 @@
+services:
+  kosha:
+    image: decoverai/kosha:latest
+    ports:
+      - "8080:8080"
+    environment:
+      KOSHA_API_KEY: sk-kosha-dev
+      KOSHA_ROLE: standalone
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_INSTALL_PLUGINS: grafana-opensearch-datasource
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - kosha

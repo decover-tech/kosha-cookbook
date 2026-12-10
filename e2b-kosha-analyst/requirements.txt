@@ -1,0 +1,3 @@
+e2b-code-interpreter>=1.0
+openai>=1.50
+kosha-client>=0.8.0

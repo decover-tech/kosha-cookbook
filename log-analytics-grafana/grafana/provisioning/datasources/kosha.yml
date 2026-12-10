@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: Kosha Logs
+    type: grafana-opensearch-datasource
+    access: proxy
+    url: http://kosha:8080/opensearch
+    basicAuth: true
+    basicAuthUser: kosha
+    secureJsonData:
+      basicAuthPassword: sk-kosha-dev
+    jsonData:
+      database: http-logs
+      timeField: "@timestamp"
+      version: "2.11.0"
+      flavor: opensearch
+      pplEnabled: false
