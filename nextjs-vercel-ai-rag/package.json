@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^1.0.0",
-    "@decover/kosha": "^0.8.0",
+    "@decover/kosha": "^0.2.0",
     "ai": "^4.0.0",
     "next": "^15.0.0",
     "react": "^19.0.0",

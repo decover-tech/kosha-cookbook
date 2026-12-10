@@ -46,9 +46,10 @@ jobs:
           echo "Kosha did not become ready"
           exit 1
 
-      - name: Install Python SDK & syntax-check all Python starters
+      - name: Install Python SDK (main) & syntax-check all Python starters
         run: |
-          pip install --upgrade pip kosha-client
+          pip install --upgrade pip
+          pip install "git+https://github.com/decover-tech/kosha.git#subdirectory=clients/python"
           python -m py_compile \
             fastapi-agent-search/app.py fastapi-agent-search/smoke.py \
             langgraph-memory-bot/agent.py langgraph-memory-bot/smoke.py \
@@ -64,8 +65,10 @@ jobs:
           python log-analytics-grafana/smoke.py
           python opensearch-migration/smoke.py
 
-      - name: Smoke test TypeScript starter against live Kosha
-        working-directory: nextjs-vercel-ai-rag
+      - name: Build @decover/kosha (main) & smoke test TypeScript starter
         run: |
-          npm install --no-save @decover/kosha
-          node smoke.mjs
+          git clone --depth 1 https://github.com/decover-tech/kosha.git /tmp/kosha-src
+          (cd /tmp/kosha-src/clients/typescript && npm ci && npm run build)
+          mkdir -p nextjs-vercel-ai-rag/node_modules/@decover
+          ln -s /tmp/kosha-src/clients/typescript nextjs-vercel-ai-rag/node_modules/@decover/kosha
+          node nextjs-vercel-ai-rag/smoke.mjs
