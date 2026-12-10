@@ -35,7 +35,7 @@ class AskRequest(BaseModel):
 async def search(q: str, limit: int = 5):
     assert tools_client is not None
     try:
-        return await tools_client.search(q, limit=limit)
+        return await tools_client.search(q, max_results=limit)
     except KoshaRequestError as exc:
         raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "error": exc.error})
 
@@ -99,7 +99,7 @@ async def ask(req: AskRequest):
             args = json.loads(call.function.arguments)
             try:
                 if call.function.name == "search_docs":
-                    out = await tools_client.search(args["query"], limit=args.get("limit", 5))
+                    out = await tools_client.search(args["query"], max_results=args.get("limit", 5))
                 elif call.function.name == "read_doc":
                     out = await tools_client.read(
                         path=args["path"],
